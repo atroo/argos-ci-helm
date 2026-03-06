@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "argos.configMapName" . }}
+  labels:
+    {{- include "argos.labels" . | nindent 4 }}
+data:
+  NODE_ENV: {{ .Values.config.nodeEnv | quote }}
+  PORT: {{ .Values.config.port | quote }}
+  SERVER_URL: {{ .Values.config.serverUrl | quote }}
+  API_BASE_URL: {{ .Values.config.apiBaseUrl | quote }}
+  DATABASE_URL: {{ include "argos.databaseUrl" . | quote }}
+  AMQP_URL: {{ include "argos.amqpUrl" . | quote }}
+  REDIS_URL: {{ include "argos.redisUrl" . | quote }}
+  {{- with .Values.config.s3.screenshotsBucket }}
+  AWS_SCREENSHOTS_BUCKET: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.s3.publicImageBaseUrl }}
+  S3_PUBLIC_IMAGE_BASE_URL: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.github.appId }}
+  GITHUB_APP_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.github.clientId }}
+  GITHUB_CLIENT_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.githubLight.appId }}
+  GITHUB_LIGHT_APP_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.gitlab.appId }}
+  GITLAB_APP_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.google.clientId }}
+  GOOGLE_CLIENT_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.slack.clientId }}
+  SLACK_CLIENT_ID: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.sentry.clientDsn }}
+  SENTRY_CLIENT_DSN: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.sentry.serverDsn }}
+  SENTRY_SERVER_DSN: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.config.sqidsAlphabet }}
+  SQIDS_ALPHABET: {{ . | quote }}
+  {{- end }}

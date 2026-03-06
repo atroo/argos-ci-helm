@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "argos.fullname" . }}-diff
+  labels:
+    {{- include "argos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: screenshot-diff
+spec:
+  {{- if not .Values.diffWorker.autoscaling.enabled }}
+  replicas: {{ .Values.diffWorker.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "argos.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: screenshot-diff
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.diffWorker.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "argos.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: screenshot-diff
+        {{- with .Values.diffWorker.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "argos.serviceAccountName" . }}
+      containers:
+        - name: diff-worker
+          image: {{ include "argos.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            {{- toYaml .Values.diffWorker.command | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "argos.configMapName" . }}
+            - secretRef:
+                name: {{ include "argos.secretName" . }}
+          resources:
+            {{- toYaml .Values.diffWorker.resources | nindent 12 }}
+      {{- with .Values.diffWorker.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.diffWorker.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.diffWorker.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

@@ -1,0 +1,257 @@
+## Global image settings
+image:
+  repository: argos-ci/argos
+  tag: ""  # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+## Service account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+## ──────────────────────────────────────────────
+## Application configuration
+## ──────────────────────────────────────────────
+config:
+  nodeEnv: production
+  port: 3000
+  serverUrl: "https://app.argos-ci.com"
+  apiBaseUrl: "/api/v2/"
+  sqidsAlphabet: ""
+
+  ## S3 / Object storage
+  s3:
+    accessKeyId: ""
+    secretAccessKey: ""
+    screenshotsBucket: ""
+    publicImageBaseUrl: ""
+
+  ## GitHub App
+  github:
+    appId: ""
+    appPrivateKey: ""
+    clientId: ""
+    clientSecret: ""
+    webhookSecret: ""
+
+  ## GitHub Light App
+  githubLight:
+    appId: ""
+    appPrivateKey: ""
+    webhookSecret: ""
+
+  ## GitLab
+  gitlab:
+    appId: ""
+    appSecret: ""
+    argosAuthSecret: ""
+
+  ## Google OAuth
+  google:
+    clientId: ""
+    clientSecret: ""
+
+  ## Stripe
+  stripe:
+    apiKey: ""
+    webhookSecret: ""
+
+  ## Resend (email)
+  resend:
+    apiKey: ""
+    webhookSecret: ""
+
+  ## Slack
+  slack:
+    clientId: ""
+    clientSecret: ""
+    signingSecret: ""
+    stateSecret: ""
+
+  ## Discord
+  discord:
+    webhookUrl: ""
+
+  ## Sentry
+  sentry:
+    clientDsn: ""
+    serverDsn: ""
+
+  ## Session
+  serverSessionSecret: ""
+
+## Use an existing Secret instead of creating one from values above.
+## The secret must contain all expected keys (see templates/secret.yaml).
+existingSecret: ""
+
+## ──────────────────────────────────────────────
+## Web deployment
+## ──────────────────────────────────────────────
+web:
+  replicaCount: 2
+  command: ["node", "dist/web/index.js"]
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podLabels: {}
+
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  service:
+    type: ClusterIP
+    port: 80
+
+## ──────────────────────────────────────────────
+## Build-and-synchronize worker
+## ──────────────────────────────────────────────
+buildWorker:
+  replicaCount: 1
+  command: ["node", "dist/build-and-synchronize/index.js"]
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podLabels: {}
+
+## ──────────────────────────────────────────────
+## Screenshot-diff worker
+## ──────────────────────────────────────────────
+diffWorker:
+  replicaCount: 2
+  command: ["node", "dist/screenshot-diff/index.js"]
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  podAnnotations: {}
+  podLabels: {}
+
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+
+## ──────────────────────────────────────────────
+## Ingress
+## ──────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: app.argos-ci.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: argos-tls
+  #    hosts:
+  #      - app.argos-ci.com
+
+## ──────────────────────────────────────────────
+## Database migration job
+## ──────────────────────────────────────────────
+migration:
+  enabled: true
+  command: ["npx", "knex", "migrate:latest"]
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  backoffLimit: 3
+
+## ──────────────────────────────────────────────
+## Sub-chart: PostgreSQL (Bitnami)
+## ──────────────────────────────────────────────
+postgresql:
+  enabled: true
+  auth:
+    username: argos
+    password: argos
+    database: argos
+  primary:
+    persistence:
+      size: 20Gi
+
+## External database (used when postgresql.enabled=false)
+externalDatabase:
+  host: ""
+  port: 5432
+  username: ""
+  password: ""
+  database: ""
+  ## Or provide a full connection string
+  url: ""
+
+## ──────────────────────────────────────────────
+## Sub-chart: RabbitMQ (Bitnami)
+## ──────────────────────────────────────────────
+rabbitmq:
+  enabled: true
+  auth:
+    username: argos
+    password: argos
+
+## External RabbitMQ (used when rabbitmq.enabled=false)
+externalRabbitmq:
+  host: ""
+  port: 5672
+  username: ""
+  password: ""
+  ## Or provide a full AMQP URL
+  url: ""
+
+## ──────────────────────────────────────────────
+## Sub-chart: Redis (Bitnami)
+## ──────────────────────────────────────────────
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: argos
+  architecture: standalone
+
+## External Redis (used when redis.enabled=false)
+externalRedis:
+  host: ""
+  port: 6379
+  password: ""
+  ## Or provide a full Redis URL
+  url: ""

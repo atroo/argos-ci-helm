@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "argos.fullname" . }}-build
+  labels:
+    {{- include "argos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: build-and-synchronize
+spec:
+  replicas: {{ .Values.buildWorker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "argos.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: build-and-synchronize
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.buildWorker.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "argos.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: build-and-synchronize
+        {{- with .Values.buildWorker.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "argos.serviceAccountName" . }}
+      containers:
+        - name: build-worker
+          image: {{ include "argos.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            {{- toYaml .Values.buildWorker.command | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "argos.configMapName" . }}
+            - secretRef:
+                name: {{ include "argos.secretName" . }}
+          resources:
+            {{- toYaml .Values.buildWorker.resources | nindent 12 }}
+      {{- with .Values.buildWorker.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.buildWorker.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.buildWorker.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

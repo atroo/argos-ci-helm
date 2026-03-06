@@ -1,0 +1,12 @@
+dependencies:
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 16.4.16
+- name: rabbitmq
+  repository: https://charts.bitnami.com/bitnami
+  version: 15.1.0
+- name: redis
+  repository: https://charts.bitnami.com/bitnami
+  version: 20.6.3
+digest: sha256:f31bce417f2ed741b8d77d982faa6ce00e2e3127a3f37c9925030c90231f3496
+generated: "2026-03-03T17:49:27.938419+01:00"

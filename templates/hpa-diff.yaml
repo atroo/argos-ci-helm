@@ -1,0 +1,25 @@
+{{- if .Values.diffWorker.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "argos.fullname" . }}-diff
+  labels:
+    {{- include "argos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: screenshot-diff
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "argos.fullname" . }}-diff
+  minReplicas: {{ .Values.diffWorker.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.diffWorker.autoscaling.maxReplicas }}
+  metrics:
+    {{- if .Values.diffWorker.autoscaling.targetCPUUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.diffWorker.autoscaling.targetCPUUtilizationPercentage }}
+    {{- end }}
+{{- end }}

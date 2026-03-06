@@ -1,0 +1,30 @@
+Argos CI has been installed!
+
+{{- if .Values.ingress.enabled }}
+
+Access Argos CI at:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+
+{{- else }}
+
+Get the application URL by running:
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "argos.name" . }},app.kubernetes.io/component=web" -o jsonpath="{.items[0].metadata.name}")
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:{{ .Values.config.port }}
+  echo "Visit http://127.0.0.1:8080"
+
+{{- end }}
+
+Components deployed:
+  - Web server ({{ .Values.web.replicaCount }} replica(s))
+  - Build & Synchronize worker ({{ .Values.buildWorker.replicaCount }} replica(s))
+  - Screenshot Diff worker ({{ .Values.diffWorker.replicaCount }} replica(s))
+{{- if .Values.migration.enabled }}
+  - Database migration job (pre-install/pre-upgrade hook)
+{{- end }}
+
+Dependencies:
+  - PostgreSQL: {{ if .Values.postgresql.enabled }}built-in (sub-chart){{ else }}external{{ end }}
+  - RabbitMQ:   {{ if .Values.rabbitmq.enabled }}built-in (sub-chart){{ else }}external{{ end }}
+  - Redis:      {{ if .Values.redis.enabled }}built-in (sub-chart){{ else }}external{{ end }}
