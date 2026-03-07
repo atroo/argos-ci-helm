@@ -1,0 +1,625 @@
+categories:
+  - CI/CD
+  - Testing
+
+questions:
+
+  # ── Image ──────────────────────────────────────
+  - variable: image.repository
+    default: "argos-ci/argos"
+    description: "Container image repository"
+    type: string
+    label: Image Repository
+    group: "Container Image"
+  - variable: image.tag
+    default: ""
+    description: "Image tag (defaults to chart appVersion)"
+    type: string
+    label: Image Tag
+    group: "Container Image"
+  - variable: image.pullPolicy
+    default: "IfNotPresent"
+    description: "Image pull policy"
+    type: enum
+    label: Pull Policy
+    group: "Container Image"
+    options:
+      - Always
+      - IfNotPresent
+      - Never
+
+  # ── General Config ─────────────────────────────
+  - variable: config.serverUrl
+    default: "https://app.argos-ci.com"
+    description: "Public URL where Argos is accessible"
+    type: string
+    label: Server URL
+    required: true
+    group: "General"
+  - variable: config.port
+    default: 3000
+    description: "Port the web server listens on"
+    type: int
+    label: Server Port
+    group: "General"
+  - variable: config.apiBaseUrl
+    default: "/api/v2/"
+    description: "Base path for the API"
+    type: string
+    label: API Base URL
+    group: "General"
+  - variable: config.serverSessionSecret
+    default: ""
+    description: "Secret used to sign session cookies"
+    type: password
+    label: Session Secret
+    group: "General"
+  - variable: config.sqidsAlphabet
+    default: ""
+    description: "Custom alphabet for Sqids ID encoding"
+    type: string
+    label: Sqids Alphabet
+    group: "General"
+
+  # ── Secrets ────────────────────────────────────
+  - variable: existingSecret
+    default: ""
+    description: "Use an existing Kubernetes Secret instead of creating one from values"
+    type: secret
+    label: Existing Secret
+    group: "Secrets"
+
+  # ── S3 / Object Storage ────────────────────────
+  - variable: config.s3.accessKeyId
+    default: ""
+    description: "AWS access key ID for S3 bucket"
+    type: password
+    label: AWS Access Key ID
+    group: "S3 / Object Storage"
+  - variable: config.s3.secretAccessKey
+    default: ""
+    description: "AWS secret access key for S3 bucket"
+    type: password
+    label: AWS Secret Access Key
+    group: "S3 / Object Storage"
+  - variable: config.s3.screenshotsBucket
+    default: ""
+    description: "S3 bucket name for storing screenshots"
+    type: string
+    label: Screenshots Bucket
+    group: "S3 / Object Storage"
+  - variable: config.s3.publicImageBaseUrl
+    default: ""
+    description: "Public base URL for serving screenshot images"
+    type: string
+    label: Public Image Base URL
+    group: "S3 / Object Storage"
+
+  # ── GitHub App ─────────────────────────────────
+  - variable: config.github.appId
+    default: ""
+    description: "GitHub App ID"
+    type: string
+    label: App ID
+    group: "GitHub"
+  - variable: config.github.appPrivateKey
+    default: ""
+    description: "GitHub App private key (PEM)"
+    type: multiline
+    label: App Private Key
+    group: "GitHub"
+  - variable: config.github.clientId
+    default: ""
+    description: "GitHub OAuth client ID"
+    type: string
+    label: Client ID
+    group: "GitHub"
+  - variable: config.github.clientSecret
+    default: ""
+    description: "GitHub OAuth client secret"
+    type: password
+    label: Client Secret
+    group: "GitHub"
+  - variable: config.github.webhookSecret
+    default: ""
+    description: "Secret for verifying GitHub webhook payloads"
+    type: password
+    label: Webhook Secret
+    group: "GitHub"
+
+  # ── GitHub Light App ───────────────────────────
+  - variable: config.githubLight.appId
+    default: ""
+    description: "GitHub Light App ID"
+    type: string
+    label: Light App ID
+    group: "GitHub Light"
+  - variable: config.githubLight.appPrivateKey
+    default: ""
+    description: "GitHub Light App private key (PEM)"
+    type: multiline
+    label: Light App Private Key
+    group: "GitHub Light"
+  - variable: config.githubLight.webhookSecret
+    default: ""
+    description: "Secret for verifying GitHub Light webhook payloads"
+    type: password
+    label: Light Webhook Secret
+    group: "GitHub Light"
+
+  # ── GitLab ─────────────────────────────────────
+  - variable: config.gitlab.appId
+    default: ""
+    description: "GitLab OAuth application ID"
+    type: string
+    label: App ID
+    group: "GitLab"
+  - variable: config.gitlab.appSecret
+    default: ""
+    description: "GitLab OAuth application secret"
+    type: password
+    label: App Secret
+    group: "GitLab"
+  - variable: config.gitlab.argosAuthSecret
+    default: ""
+    description: "Secret for Argos GitLab authentication"
+    type: password
+    label: Argos Auth Secret
+    group: "GitLab"
+
+  # ── Google OAuth ───────────────────────────────
+  - variable: config.google.clientId
+    default: ""
+    description: "Google OAuth client ID"
+    type: string
+    label: Client ID
+    group: "Google OAuth"
+  - variable: config.google.clientSecret
+    default: ""
+    description: "Google OAuth client secret"
+    type: password
+    label: Client Secret
+    group: "Google OAuth"
+
+  # ── Stripe ─────────────────────────────────────
+  - variable: config.stripe.apiKey
+    default: ""
+    description: "Stripe API key"
+    type: password
+    label: API Key
+    group: "Stripe"
+  - variable: config.stripe.webhookSecret
+    default: ""
+    description: "Stripe webhook signing secret"
+    type: password
+    label: Webhook Secret
+    group: "Stripe"
+
+  # ── Resend (Email) ─────────────────────────────
+  - variable: config.resend.apiKey
+    default: ""
+    description: "Resend API key for sending emails"
+    type: password
+    label: API Key
+    group: "Resend (Email)"
+  - variable: config.resend.webhookSecret
+    default: ""
+    description: "Resend webhook signing secret"
+    type: password
+    label: Webhook Secret
+    group: "Resend (Email)"
+
+  # ── Slack ──────────────────────────────────────
+  - variable: config.slack.clientId
+    default: ""
+    description: "Slack app client ID"
+    type: string
+    label: Client ID
+    group: "Slack"
+  - variable: config.slack.clientSecret
+    default: ""
+    description: "Slack app client secret"
+    type: password
+    label: Client Secret
+    group: "Slack"
+  - variable: config.slack.signingSecret
+    default: ""
+    description: "Slack request signing secret"
+    type: password
+    label: Signing Secret
+    group: "Slack"
+  - variable: config.slack.stateSecret
+    default: ""
+    description: "Slack OAuth state verification secret"
+    type: password
+    label: State Secret
+    group: "Slack"
+
+  # ── Discord ────────────────────────────────────
+  - variable: config.discord.webhookUrl
+    default: ""
+    description: "Discord webhook URL for notifications"
+    type: password
+    label: Webhook URL
+    group: "Discord"
+
+  # ── Sentry ─────────────────────────────────────
+  - variable: config.sentry.clientDsn
+    default: ""
+    description: "Sentry DSN for client-side error tracking"
+    type: string
+    label: Client DSN
+    group: "Sentry"
+  - variable: config.sentry.serverDsn
+    default: ""
+    description: "Sentry DSN for server-side error tracking"
+    type: string
+    label: Server DSN
+    group: "Sentry"
+
+  # ── Web Deployment ─────────────────────────────
+  - variable: web.replicaCount
+    default: 2
+    description: "Number of web server replicas"
+    type: int
+    label: Replica Count
+    min: 1
+    group: "Web Deployment"
+  - variable: web.resources.requests.cpu
+    default: "250m"
+    description: "CPU request for web pods"
+    type: string
+    label: CPU Request
+    group: "Web Deployment"
+  - variable: web.resources.requests.memory
+    default: "512Mi"
+    description: "Memory request for web pods"
+    type: string
+    label: Memory Request
+    group: "Web Deployment"
+  - variable: web.resources.limits.cpu
+    default: "1"
+    description: "CPU limit for web pods"
+    type: string
+    label: CPU Limit
+    group: "Web Deployment"
+  - variable: web.resources.limits.memory
+    default: "1Gi"
+    description: "Memory limit for web pods"
+    type: string
+    label: Memory Limit
+    group: "Web Deployment"
+  - variable: web.autoscaling.enabled
+    default: false
+    description: "Enable Horizontal Pod Autoscaler for web"
+    type: boolean
+    label: Enable Autoscaling
+    group: "Web Deployment"
+    show_subquestion_if: true
+    subquestions:
+      - variable: web.autoscaling.minReplicas
+        default: 2
+        description: "Minimum replicas"
+        type: int
+        label: Min Replicas
+      - variable: web.autoscaling.maxReplicas
+        default: 10
+        description: "Maximum replicas"
+        type: int
+        label: Max Replicas
+      - variable: web.autoscaling.targetCPUUtilizationPercentage
+        default: 70
+        description: "Target CPU utilization percentage"
+        type: int
+        label: Target CPU %
+      - variable: web.autoscaling.targetMemoryUtilizationPercentage
+        default: 80
+        description: "Target memory utilization percentage"
+        type: int
+        label: Target Memory %
+
+  # ── Web Service ────────────────────────────────
+  - variable: web.service.type
+    default: "ClusterIP"
+    description: "Kubernetes service type for web"
+    type: enum
+    label: Service Type
+    group: "Web Service"
+    options:
+      - ClusterIP
+      - NodePort
+      - LoadBalancer
+  - variable: web.service.port
+    default: 80
+    description: "Service port"
+    type: int
+    label: Service Port
+    group: "Web Service"
+
+  # ── Build Worker ───────────────────────────────
+  - variable: buildWorker.replicaCount
+    default: 1
+    description: "Number of build-and-synchronize worker replicas"
+    type: int
+    label: Replica Count
+    min: 1
+    group: "Build Worker"
+  - variable: buildWorker.resources.requests.cpu
+    default: "250m"
+    description: "CPU request for build worker pods"
+    type: string
+    label: CPU Request
+    group: "Build Worker"
+  - variable: buildWorker.resources.requests.memory
+    default: "512Mi"
+    description: "Memory request for build worker pods"
+    type: string
+    label: Memory Request
+    group: "Build Worker"
+  - variable: buildWorker.resources.limits.cpu
+    default: "1"
+    description: "CPU limit for build worker pods"
+    type: string
+    label: CPU Limit
+    group: "Build Worker"
+  - variable: buildWorker.resources.limits.memory
+    default: "1Gi"
+    description: "Memory limit for build worker pods"
+    type: string
+    label: Memory Limit
+    group: "Build Worker"
+
+  # ── Diff Worker ────────────────────────────────
+  - variable: diffWorker.replicaCount
+    default: 2
+    description: "Number of screenshot-diff worker replicas"
+    type: int
+    label: Replica Count
+    min: 1
+    group: "Diff Worker"
+  - variable: diffWorker.resources.requests.cpu
+    default: "500m"
+    description: "CPU request for diff worker pods"
+    type: string
+    label: CPU Request
+    group: "Diff Worker"
+  - variable: diffWorker.resources.requests.memory
+    default: "1Gi"
+    description: "Memory request for diff worker pods"
+    type: string
+    label: Memory Request
+    group: "Diff Worker"
+  - variable: diffWorker.resources.limits.cpu
+    default: "2"
+    description: "CPU limit for diff worker pods"
+    type: string
+    label: CPU Limit
+    group: "Diff Worker"
+  - variable: diffWorker.resources.limits.memory
+    default: "2Gi"
+    description: "Memory limit for diff worker pods"
+    type: string
+    label: Memory Limit
+    group: "Diff Worker"
+  - variable: diffWorker.autoscaling.enabled
+    default: false
+    description: "Enable Horizontal Pod Autoscaler for diff worker"
+    type: boolean
+    label: Enable Autoscaling
+    group: "Diff Worker"
+    show_subquestion_if: true
+    subquestions:
+      - variable: diffWorker.autoscaling.minReplicas
+        default: 2
+        description: "Minimum replicas"
+        type: int
+        label: Min Replicas
+      - variable: diffWorker.autoscaling.maxReplicas
+        default: 20
+        description: "Maximum replicas"
+        type: int
+        label: Max Replicas
+      - variable: diffWorker.autoscaling.targetCPUUtilizationPercentage
+        default: 60
+        description: "Target CPU utilization percentage"
+        type: int
+        label: Target CPU %
+
+  # ── Ingress ────────────────────────────────────
+  - variable: ingress.enabled
+    default: false
+    description: "Enable Ingress for the web service"
+    type: boolean
+    label: Enable Ingress
+    group: "Ingress"
+    show_subquestion_if: true
+    subquestions:
+      - variable: ingress.className
+        default: ""
+        description: "Ingress class name (e.g. nginx, traefik)"
+        type: string
+        label: Ingress Class
+      - variable: ingress.hosts[0].host
+        default: "app.argos-ci.com"
+        description: "Hostname for the Ingress rule"
+        type: hostname
+        label: Hostname
+        required: true
+
+  # ── Database Migration ─────────────────────────
+  - variable: migration.enabled
+    default: true
+    description: "Run database migrations as a pre-install/pre-upgrade hook"
+    type: boolean
+    label: Enable Migrations
+    group: "Migration"
+
+  # ── PostgreSQL ─────────────────────────────────
+  - variable: postgresql.enabled
+    default: true
+    description: "Deploy built-in PostgreSQL (disable to use an external database)"
+    type: boolean
+    label: Enable Built-in PostgreSQL
+    group: "PostgreSQL"
+    show_subquestion_if: true
+    subquestions:
+      - variable: postgresql.auth.username
+        default: "argos"
+        description: "PostgreSQL username"
+        type: string
+        label: Username
+      - variable: postgresql.auth.password
+        default: "argos"
+        description: "PostgreSQL password"
+        type: password
+        label: Password
+      - variable: postgresql.auth.database
+        default: "argos"
+        description: "PostgreSQL database name"
+        type: string
+        label: Database
+      - variable: postgresql.primary.persistence.size
+        default: "20Gi"
+        description: "Persistent volume size"
+        type: string
+        label: PVC Size
+  - variable: externalDatabase.url
+    default: ""
+    description: "Full PostgreSQL connection URL (used when built-in PostgreSQL is disabled)"
+    type: string
+    label: External Database URL
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+  - variable: externalDatabase.host
+    default: ""
+    description: "External PostgreSQL host"
+    type: string
+    label: External Host
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+  - variable: externalDatabase.port
+    default: 5432
+    description: "External PostgreSQL port"
+    type: int
+    label: External Port
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+  - variable: externalDatabase.username
+    default: ""
+    description: "External PostgreSQL username"
+    type: string
+    label: External Username
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+  - variable: externalDatabase.password
+    default: ""
+    description: "External PostgreSQL password"
+    type: password
+    label: External Password
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+  - variable: externalDatabase.database
+    default: ""
+    description: "External PostgreSQL database name"
+    type: string
+    label: External Database
+    group: "PostgreSQL"
+    show_if: "postgresql.enabled=false"
+
+  # ── RabbitMQ ───────────────────────────────────
+  - variable: rabbitmq.enabled
+    default: true
+    description: "Deploy built-in RabbitMQ (disable to use an external instance)"
+    type: boolean
+    label: Enable Built-in RabbitMQ
+    group: "RabbitMQ"
+    show_subquestion_if: true
+    subquestions:
+      - variable: rabbitmq.auth.username
+        default: "argos"
+        description: "RabbitMQ username"
+        type: string
+        label: Username
+      - variable: rabbitmq.auth.password
+        default: "argos"
+        description: "RabbitMQ password"
+        type: password
+        label: Password
+  - variable: externalRabbitmq.url
+    default: ""
+    description: "Full AMQP URL (used when built-in RabbitMQ is disabled)"
+    type: string
+    label: External AMQP URL
+    group: "RabbitMQ"
+    show_if: "rabbitmq.enabled=false"
+  - variable: externalRabbitmq.host
+    default: ""
+    description: "External RabbitMQ host"
+    type: string
+    label: External Host
+    group: "RabbitMQ"
+    show_if: "rabbitmq.enabled=false"
+  - variable: externalRabbitmq.port
+    default: 5672
+    description: "External RabbitMQ port"
+    type: int
+    label: External Port
+    group: "RabbitMQ"
+    show_if: "rabbitmq.enabled=false"
+  - variable: externalRabbitmq.username
+    default: ""
+    description: "External RabbitMQ username"
+    type: string
+    label: External Username
+    group: "RabbitMQ"
+    show_if: "rabbitmq.enabled=false"
+  - variable: externalRabbitmq.password
+    default: ""
+    description: "External RabbitMQ password"
+    type: password
+    label: External Password
+    group: "RabbitMQ"
+    show_if: "rabbitmq.enabled=false"
+
+  # ── Redis ──────────────────────────────────────
+  - variable: redis.enabled
+    default: true
+    description: "Deploy built-in Redis (disable to use an external instance)"
+    type: boolean
+    label: Enable Built-in Redis
+    group: "Redis"
+    show_subquestion_if: true
+    subquestions:
+      - variable: redis.auth.password
+        default: "argos"
+        description: "Redis password"
+        type: password
+        label: Password
+  - variable: externalRedis.url
+    default: ""
+    description: "Full Redis URL (used when built-in Redis is disabled)"
+    type: string
+    label: External Redis URL
+    group: "Redis"
+    show_if: "redis.enabled=false"
+  - variable: externalRedis.host
+    default: ""
+    description: "External Redis host"
+    type: string
+    label: External Host
+    group: "Redis"
+    show_if: "redis.enabled=false"
+  - variable: externalRedis.port
+    default: 6379
+    description: "External Redis port"
+    type: int
+    label: External Port
+    group: "Redis"
+    show_if: "redis.enabled=false"
+  - variable: externalRedis.password
+    default: ""
+    description: "External Redis password"
+    type: password
+    label: External Password
+    group: "Redis"
+    show_if: "redis.enabled=false"
