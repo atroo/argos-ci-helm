@@ -33,6 +33,8 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "argos.serviceAccountName" . }}
+      initContainers:
+        {{- include "argos.waitForMigration" . | nindent 8 }}
       containers:
         - name: diff-worker
           image: {{ include "argos.image" . }}

@@ -67,6 +67,28 @@ Container image
 {{- end }}
 
 {{/*
+Init container that waits for DB migrations to complete.
+Uses psql to poll until the knex_migrations table exists with at least one row.
+*/}}
+{{- define "argos.waitForMigration" -}}
+- name: wait-for-migration
+  image: postgres:16-alpine
+  command:
+    - sh
+    - -c
+    - |
+      echo "Waiting for database migrations to complete..."
+      until psql "$DATABASE_URL" -c "SELECT 1 FROM knex_migrations LIMIT 1" > /dev/null 2>&1; do
+        echo "Migrations not ready yet, retrying in 5s..."
+        sleep 5
+      done
+      echo "Migrations complete."
+  envFrom:
+    - configMapRef:
+        name: {{ include "argos.configMapName" . }}
+{{- end }}
+
+{{/*
 Secret name
 */}}
 {{- define "argos.secretName" -}}
